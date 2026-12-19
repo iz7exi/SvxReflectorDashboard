@@ -306,6 +306,13 @@ func (c *ODMRTPClient) StartTX(srcID uint32, callsign string) {
 	}
 	c.txBuf = c.txBuf[:0]
 	log.Printf("[ODMRTP] TX start: TG=%d src=%d callsign=%s", c.talkgroup, srcID, displayCall)
+	// TALKER_ALIAS_SEND -- BrandMeister passes Talker Alias through to
+	// receivers separately from the routing source ID, so this is how the
+	// real caller's callsign can show up even though srcID above must stay
+	// the bridge's own base ID for routing to work.
+	for _, msg := range buildTalkerAliasMessages(displayCall) {
+		c.sendRealtime(rewindTypeDMREmbedded, msg[:])
+	}
 	sh := buildSuperHeader(rewindSessionGroupVoice, srcID, c.talkgroup, displayCall)
 	c.sendRealtime(rewindTypeSuperHeader, sh)
 	// The SuperHeader above is only an optional display enhancement (per
