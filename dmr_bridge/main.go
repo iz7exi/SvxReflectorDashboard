@@ -301,7 +301,7 @@ func runBridge(
 		// never contain a hyphen (enforced by the dashboard's own callsign
 		// format validation), so this is always safe and never truncates a
 		// genuine callsign.
-		if idx := strings.Index(realCS, "-"); idx > 0 {
+		if idx := strings.IndexAny(realCS, "-. _"); idx > 0 {
 			realCS = realCS[:idx]
 		}
 		srcID, _ := lookupDMRIDByCallsign(realCS)
